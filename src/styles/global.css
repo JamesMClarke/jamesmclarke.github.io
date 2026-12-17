@@ -254,6 +254,10 @@
 	.post-page {
 		display: grid;
 		gap: 2rem;
+		/* An implicit `auto` grid track grows to its content's min-content width,
+		   so one unbreakable URL in a post widened the whole article past the
+		   viewport. minmax(0, 1fr) pins the track to the container width. */
+		grid-template-columns: minmax(0, 1fr);
 	}
 
 	.content-shell {
@@ -273,6 +277,9 @@
 		display: grid;
 		gap: 1.25rem;
 		color: var(--color-ink);
+		/* Let long URLs/DOIs (links, plain text, inline code) wrap instead of
+		   forcing side-scroll. */
+		overflow-wrap: anywhere;
 	}
 
 	.post-article p {

@@ -9,11 +9,10 @@ const { class: className = '' } = Astro.props as Props;
 <button
 	type="button"
 	data-theme-toggle
-	aria-label="Toggle theme"
+	aria-label="Switch to dark theme"
 	class={className}
 >
-	<span class="sr-only">Toggle theme</span>
-	<span class="theme-toggle__icon inline-flex [html[data-theme='dark']_&]:hidden [html[data-theme='blue']_&]:hidden" aria-hidden="true">
+	<span class="theme-toggle__icon inline-flex [html[data-theme='dark']_&]:hidden" aria-hidden="true">
 		Dark
 	</span>
 	<span class="theme-toggle__icon hidden [html[data-theme='dark']_&]:inline-flex" aria-hidden="true">
@@ -22,6 +21,11 @@ const { class: className = '' } = Astro.props as Props;
 </button>
 
 <script is:inline>
+// Block-scoped and guarded so that, if the component is ever rendered twice,
+// the consts don't collide and only one delegated click listener is registered.
+{
+if (!window.__themeToggleInit) {
+window.__themeToggleInit = true;
 const STORAGE_KEY = 'theme';
 const THEMES = ['light', 'dark'];
 
@@ -33,8 +37,10 @@ const getPreferredTheme = () => {
 
 const applyTheme = (theme) => {
 	document.documentElement.dataset.theme = theme;
-	const buttons = document.querySelectorAll('[data-theme-toggle]');
-	buttons.forEach((b) => b.setAttribute('aria-label', `Toggle theme (current: ${theme})`));
+	// The accessible name must contain the visible word (WCAG 2.5.3 Label in
+	// Name): the button shows "Dark" in light mode and "Light" in dark mode.
+	const label = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+	document.querySelectorAll('[data-theme-toggle]').forEach((b) => b.setAttribute('aria-label', label));
 };
 
 const nextTheme = (current) => {
@@ -50,8 +56,14 @@ const toggleTheme = () => {
 	applyTheme(next);
 };
 
-// init
+// init; re-apply once the DOM is parsed so toggles rendered after this script
+// (e.g. the one in the mobile menu) also get the correct label
 applyTheme(getPreferredTheme());
+if (document.readyState === 'loading') {
+	document.addEventListener('DOMContentLoaded', () => {
+		applyTheme(document.documentElement.dataset.theme || getPreferredTheme());
+	});
+}
 
 // delegated listener: works for all existing and future instances (mobile, dynamic, etc.)
 document.addEventListener('click', (e) => {
@@ -62,4 +74,6 @@ document.addEventListener('click', (e) => {
 	e.preventDefault();
 	toggleTheme();
 });
+}
+}
 </script>

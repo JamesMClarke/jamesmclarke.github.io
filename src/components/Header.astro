@@ -12,8 +12,9 @@ import ThemeToggle from "./ThemeToggle.astro";
     <button
       id="nav-toggle"
       aria-label="Menu"
-      aria-pressed="false"
-      class="md:hidden text-xs 2xl:text-lg text-base-900 hover:text-base-500 font-bold uppercase"
+      aria-expanded="false"
+      aria-controls="mobile-nav"
+      class="md:hidden -mr-3 px-3 py-3 text-xs 2xl:text-lg text-base-900 hover:text-base-500 font-bold uppercase"
     >
       Menu
     </button>
@@ -40,18 +41,27 @@ import ThemeToggle from "./ThemeToggle.astro";
       <ThemeToggle class="text-xs 2xl:text-lg text-base-900 hover:text-base-500 font-bold uppercase" />
     </div>
 
-    <!-- Mobile modal menu (brutalist, simple) -->
-    <div id="mobile-nav" role="dialog" aria-label="Mobile navigation" aria-hidden="true" style="display:none;" class="fixed inset-0 z-[1000] p-8 overflow-auto bg-[var(--color-paper)] text-[var(--color-ink)]">
-      <button id="mobile-close" aria-label="Close navigation" style="position:absolute;right:1rem;top:1rem;" class="text-xs 2xl:text-lg font-bold uppercase">Close</button>
-      <div class="flex flex-col gap-2 items-start text-xs 2xl:text-lg hover:text-base-500 font-bold uppercase">
+    <!-- Mobile modal menu (brutalist, simple).
+         Only one SearchModal / ThemeToggle instance is rendered per page (in the
+         desktop menu above): rendering them twice duplicated element IDs and
+         re-declared their inline-script constants, which threw at runtime and left
+         the mobile Search button dead. The mobile entries below are plain triggers
+         wired up by the existing scripts via data attributes. -->
+    <div id="mobile-nav" role="dialog" aria-modal="true" aria-label="Mobile navigation" style="display:none;" class="fixed inset-0 z-[1000] p-8 overflow-auto bg-[var(--color-paper)] text-[var(--color-ink)]">
+      <button id="mobile-close" aria-label="Close navigation" style="position:absolute;right:1rem;top:1rem;" class="px-3 py-3 text-xs 2xl:text-lg font-bold uppercase">Close</button>
+      <!-- py-3 on each entry (12px + 20px line + 12px) gives ~44px tap targets on touch screens -->
+      <div class="flex flex-col items-start text-sm 2xl:text-lg hover:text-base-500 font-bold uppercase [&>*]:py-3">
         <HeaderLink href="/">Home</HeaderLink>
         <HeaderLink href="/blog">Blog</HeaderLink>
         <HeaderLink href="/publications">Publications</HeaderLink>
         <HeaderLink href="/cv">CV</HeaderLink>
         <HeaderLink href="/about">About</HeaderLink>
-        <SearchModal class="text-xs 2xl:text-lg hover:text-base-500 font-bold uppercase" />
-        <a class="text-xs 2xl:text-lg hover:text-base-500 font-bold uppercase" href="https://github.com/roicort/launchpad" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <ThemeToggle class="text-xs 2xl:text-lg hover:text-base-500 font-bold uppercase" />
+        <button type="button" data-search-open aria-haspopup="dialog" aria-controls="search-modal" aria-expanded="false" class="uppercase font-bold">Search</button>
+        <a class="hover:text-base-500 font-bold uppercase" href="https://github.com/jamesmclarke" target="_blank" rel="noopener noreferrer" aria-label="Visit the GitHub repository">GitHub</a>
+        <button type="button" data-theme-toggle aria-label="Switch to dark theme" class="uppercase font-bold">
+          <span class="theme-toggle__icon inline-flex [html[data-theme='dark']_&]:hidden" aria-hidden="true">Dark</span>
+          <span class="theme-toggle__icon hidden [html[data-theme='dark']_&]:inline-flex" aria-hidden="true">Light</span>
+        </button>
       </div>
     </div>
   </nav>
@@ -64,22 +74,23 @@ import ThemeToggle from "./ThemeToggle.astro";
   const mobileClose = document.getElementById("mobile-close");
   const navElement = document.querySelector("nav");
 
-  const applyNav = (state) => {
+  const applyNav = (state, { restoreFocus = true } = {}) => {
     const isOpen = state === "open";
     document.documentElement.dataset.nav = isOpen ? "open" : "closed";
-    if (navButton) navButton.setAttribute("aria-pressed", isOpen ? "true" : "false");
+    if (navButton) navButton.setAttribute("aria-expanded", isOpen ? "true" : "false");
 
     if (mobileNav) {
+      // display:none already removes the closed menu from the accessibility tree
       mobileNav.style.display = isOpen ? "block" : "none";
-      mobileNav.setAttribute("aria-hidden", isOpen ? "false" : "true");
 
       if (isOpen) {
         // focus the first interactive element inside the mobile nav for accessibility
         const first = mobileNav.querySelector('a, button, [tabindex]:not([tabindex="-1"])');
         if (first instanceof HTMLElement) first.focus();
       } else {
-        // restore focus to the toggle button
-        if (navButton instanceof HTMLElement) navButton.focus();
+        // restore focus to the toggle button (skipped on initial page load, which
+        // previously stole focus to the Menu button on every mobile page view)
+        if (restoreFocus && navButton instanceof HTMLElement) navButton.focus();
       }
     }
   };
@@ -89,14 +100,46 @@ import ThemeToggle from "./ThemeToggle.astro";
 
   const on = (el, evt, handler) => { if (!el) return; el.addEventListener(evt, handler); };
 
-  applyNav("closed");
+  applyNav("closed", { restoreFocus: false });
+
+  // The overlay is shown via an inline style, which beats the md:hidden utility;
+  // close it if the viewport grows past the md breakpoint while it is open.
+  const desktopQuery = window.matchMedia("(min-width: 48rem)");
+  desktopQuery.addEventListener("change", (event) => {
+    if (event.matches && document.documentElement.dataset.nav === "open") {
+      applyNav("closed", { restoreFocus: false });
+    }
+  });
 
   on(navButton, "click", () => toggleNav());
   on(mobileClose, "click", closeNav);
 
-  // close nav with Escape
+  // close nav with Escape; keep Tab focus inside the open menu (it is a modal dialog)
   window.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && document.documentElement.dataset.nav === 'open') closeNav();
+    if (document.documentElement.dataset.nav !== 'open' || !mobileNav) return;
+    if (event.key === 'Escape') {
+      closeNav();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const focusables = Array.from(
+      mobileNav.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')
+    ).filter((el) => el instanceof HTMLElement && el.getClientRects().length > 0);
+    if (focusables.length === 0) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    const active = document.activeElement;
+    // wrap at either end, and pull focus back in if it is somehow outside the menu
+    if (!mobileNav.contains(active)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    } else if (event.shiftKey && active === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && active === last) {
+      event.preventDefault();
+      first.focus();
+    }
   });
 
   // delegate link clicks to the nav container (works for both desktop and mobile)
@@ -104,7 +147,9 @@ import ThemeToggle from "./ThemeToggle.astro";
     navElement.addEventListener('click', (e) => {
       const t = e.target;
       if (!(t instanceof Element)) return;
-      if (t.closest && t.closest('a')) closeNav();
+      // close on link clicks, and when Search is chosen so the search dialog
+      // (z-index 80) is not hidden behind the mobile overlay (z-index 1000)
+      if (t.closest && t.closest('a, [data-search-open]')) closeNav();
     });
   }
 

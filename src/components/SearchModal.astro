@@ -66,7 +66,9 @@ const setSearchVisibility = (isOpen) => {
 	searchModal.classList.toggle('is-open', isOpen);
 	searchModal.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
 	searchModal.toggleAttribute('inert', !isOpen);
-	if (searchToggle) searchToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+	document.querySelectorAll('[data-search-open], #search-toggle').forEach((el) => {
+		el.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+	});
 	document.body.classList.toggle('search-open', isOpen);
 };
 
@@ -78,7 +80,14 @@ const focusSearchInput = () => {
 	}
 };
 
+// Element to return focus to when the dialog closes.
+let searchReturnFocus = null;
+
+const isVisible = (el) => el instanceof HTMLElement && el.isConnected && el.getClientRects().length > 0;
+
 const openSearch = () => {
+	const active = document.activeElement;
+	if (!searchModal?.contains(active)) searchReturnFocus = active;
 	setSearchVisibility(true);
 	window.requestAnimationFrame(() => {
 		window.setTimeout(focusSearchInput, 60);
@@ -87,9 +96,21 @@ const openSearch = () => {
 
 const closeSearch = () => {
 	setSearchVisibility(false);
+	// The opener may now be hidden (e.g. the Search entry of the closed mobile
+	// menu); fall back to the mobile Menu button, then to nothing.
+	const navToggle = document.getElementById('nav-toggle');
+	const target = isVisible(searchReturnFocus) ? searchReturnFocus : isVisible(navToggle) ? navToggle : null;
+	searchReturnFocus = null;
+	if (target) target.focus();
 };
 
 if (searchToggle) searchToggle.addEventListener('click', openSearch);
+// Additional triggers elsewhere on the page (e.g. the mobile menu) opt in with
+// a data-search-open attribute instead of rendering a second SearchModal.
+document.addEventListener('click', (event) => {
+	const target = event.target;
+	if (target instanceof Element && target.closest('[data-search-open]')) openSearch();
+});
 if (searchClose) searchClose.addEventListener('click', closeSearch);
 if (searchBackdrop) searchBackdrop.addEventListener('click', closeSearch);
 
