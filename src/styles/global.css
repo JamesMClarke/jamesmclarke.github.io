@@ -21,6 +21,15 @@
 		--grid-cell-y: var(--grid-cell);
 		--content-columns: 19;
 		--content-width: calc(var(--grid-cell) * var(--content-columns));
+		/* Height of .site-header; shared with Hero.astro so the hero can end
+		   exactly at the fold without duplicating the breakpoint. */
+		--site-header-h: calc(var(--grid-cell) / 2);
+	}
+
+	@media (max-width: 720px) {
+		:root {
+			--site-header-h: calc(var(--grid-cell) * 2);
+		}
 	}
 
 	:root[data-theme="dark"] {
@@ -135,8 +144,8 @@
 	}
 
 	.site-header {
-		height: calc(var(--grid-cell) / 2);
-		min-height: calc(var(--grid-cell) / 2);
+		height: var(--site-header-h);
+		min-height: var(--site-header-h);
 		display: flex;
 		align-items: center;
 		padding-left: calc(var(--grid-cell) / 2);
@@ -145,7 +154,6 @@
 
 	@media (max-width: 720px) {
 	  .site-header {
-		min-height: calc(var(--grid-cell) * 2);
 		padding-left: calc(var(--grid-cell) / 1);
 		padding-right: calc(var(--grid-cell) / 1);
 	  }
