@@ -3,7 +3,7 @@ import type { ImageMetadata } from 'astro';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
-import { getSite } from '../utils/consts';
+import { getSite, SITE_AUTHOR_FALLBACK, SITE_DESCRIPTION } from '../utils/consts';
 
 interface Props {
 	title?: string;
@@ -12,7 +12,12 @@ interface Props {
 }
 
 const site = await getSite();
-const { title = site.author.name, description = site.description, image } = Astro.props;
+// Defaults apply only when a prop is undefined, so `description=""` would
+// still slip through; `||` also covers empty strings, and SITE_DESCRIPTION is
+// a constant, so the meta/og/twitter description can never be "undefined".
+const { title: titleProp, description: descriptionProp, image } = Astro.props;
+const title = titleProp || site.author?.name || SITE_AUTHOR_FALLBACK;
+const description = descriptionProp?.trim() || SITE_DESCRIPTION;
 ---
 
 <!doctype html>

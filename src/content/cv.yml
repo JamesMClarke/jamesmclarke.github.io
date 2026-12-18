@@ -9,7 +9,7 @@
   heading: "Education"
   items:
     - title: "PhD Computer Science"
-      description: "University of Surrey and Durham University. Researched the security and privacy of assistive technologies for people with visual impairments. Awarded 2026."
+      description: "University of Surrey and Durham University. Thesis: “On the Privacy and Accessibility of the Web for Blind and Low-Vision Users”. Research on the security and privacy of assistive technologies. Awarded 2026."
       datetime: "2022 – 2026"
     - title: "PGCert Learning and Teaching in Higher Education"
       description: "University of Surrey. Merit. Themes: Professional Development, Different Voices, and Reflective Practice."
@@ -26,7 +26,7 @@
   items:
     - title: "Invited Lecturer — Royal Holloway, University of London"
       description: "Delivered multiple invited lectures for Human Aspects of Information Security and Privacy, creating original material based on published research."
-      datetime: "2024 – present"
+      datetime: "2024 – 2026"
     - title: "Demonstrator — University of Surrey"
       description: "Supported delivery of Secure Systems and Applications, Advanced Challenges in Web Technologies, Information Security Management, Privacy Enhancing Technologies, and Ethical Hacking and Pentesting for cohorts of up to 200 students. Contributed to lab material design and coursework marking."
       datetime: "2023 – 2025"

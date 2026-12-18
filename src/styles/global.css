@@ -299,12 +299,18 @@
 	.section-heading {
 		display: grid;
 		gap: 0.4rem;
+		/* As in .post-page: stop a long title word sizing the implicit auto
+		   track (and the eyebrow/date with it) past a narrow viewport. */
+		grid-template-columns: minmax(0, 1fr);
 	}
 
 	.section-heading h1 {
 		margin: 0;
 		font-size: clamp(2.2rem, 3.6vw, 2.8rem);
 		line-height: 1.1;
+		/* Only takes effect when a single word is wider than the column (e.g.
+		   200% text at 375px); normal-size titles wrap exactly as before. */
+		overflow-wrap: break-word;
 	}
 
 	.post-page {
