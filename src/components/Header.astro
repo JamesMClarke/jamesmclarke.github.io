@@ -121,25 +121,8 @@ import ThemeToggle from "./ThemeToggle.astro";
       closeNav();
       return;
     }
-    if (event.key !== 'Tab') return;
-    const focusables = Array.from(
-      mobileNav.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')
-    ).filter((el) => el instanceof HTMLElement && el.getClientRects().length > 0);
-    if (focusables.length === 0) return;
-    const first = focusables[0];
-    const last = focusables[focusables.length - 1];
-    const active = document.activeElement;
-    // wrap at either end, and pull focus back in if it is somehow outside the menu
-    if (!mobileNav.contains(active)) {
-      event.preventDefault();
-      (event.shiftKey ? last : first).focus();
-    } else if (event.shiftKey && active === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && active === last) {
-      event.preventDefault();
-      first.focus();
-    }
+    // Tab wrapping is shared with the search dialog (FocusTrapScript.astro)
+    window.trapTabFocus?.(event, mobileNav);
   });
 
   // delegate link clicks to the nav container (works for both desktop and mobile)

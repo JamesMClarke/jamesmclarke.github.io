@@ -122,26 +122,8 @@ window.addEventListener('keydown', (event) => {
 	}
 	// Keep Tab focus inside the open dialog (it is aria-modal). Without this,
 	// tabbing past the last control moved focus to page links hidden behind
-	// the opaque backdrop. Queried on every Tab because Pagefind adds and
-	// removes result links and the Clear button as the user types.
-	if (event.key !== 'Tab') return;
-	const focusables = Array.from(
-		searchModal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])')
-	).filter(isVisible);
-	if (focusables.length === 0) return;
-	const first = focusables[0];
-	const last = focusables[focusables.length - 1];
-	const active = document.activeElement;
-	if (!searchModal.contains(active)) {
-		event.preventDefault();
-		(event.shiftKey ? last : first).focus();
-	} else if (event.shiftKey && active === first) {
-		event.preventDefault();
-		last.focus();
-	} else if (!event.shiftKey && active === last) {
-		event.preventDefault();
-		first.focus();
-	}
+	// the opaque backdrop. Shared with the mobile menu (FocusTrapScript.astro).
+	window.trapTabFocus?.(event, searchModal);
 });
 </script>
 
