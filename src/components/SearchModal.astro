@@ -36,7 +36,7 @@ const { class: className = '' } = Astro.props as Props;
 		<div class="search-modal__header">
 			<div class="search-modal__title">
 				<p class="search-modal__eyebrow">Search</p>
-				<h2 id="search-modal-title">Find anything on the site</h2>
+				<p id="search-modal-title">Find anything on the site</p>
 			</div>
 			<div class="search-modal__actions">
 				<span class="search-modal__hint">Esc</span>
@@ -115,8 +115,32 @@ if (searchClose) searchClose.addEventListener('click', closeSearch);
 if (searchBackdrop) searchBackdrop.addEventListener('click', closeSearch);
 
 window.addEventListener('keydown', (event) => {
-	if (event.key === 'Escape' && searchModal?.classList.contains('is-open')) {
+	if (!searchModal?.classList.contains('is-open')) return;
+	if (event.key === 'Escape') {
 		closeSearch();
+		return;
+	}
+	// Keep Tab focus inside the open dialog (it is aria-modal). Without this,
+	// tabbing past the last control moved focus to page links hidden behind
+	// the opaque backdrop. Queried on every Tab because Pagefind adds and
+	// removes result links and the Clear button as the user types.
+	if (event.key !== 'Tab') return;
+	const focusables = Array.from(
+		searchModal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])')
+	).filter(isVisible);
+	if (focusables.length === 0) return;
+	const first = focusables[0];
+	const last = focusables[focusables.length - 1];
+	const active = document.activeElement;
+	if (!searchModal.contains(active)) {
+		event.preventDefault();
+		(event.shiftKey ? last : first).focus();
+	} else if (event.shiftKey && active === first) {
+		event.preventDefault();
+		last.focus();
+	} else if (!event.shiftKey && active === last) {
+		event.preventDefault();
+		first.focus();
 	}
 });
 </script>
@@ -178,7 +202,7 @@ window.addEventListener('keydown', (event) => {
 	margin-bottom: 0.75rem;
 }
 
-.search-modal__title h2 {
+.search-modal__title #search-modal-title {
 	margin: 0.15rem 0 0;
 	font-size: clamp(1.2rem, 2vw, 1.45rem);
 }

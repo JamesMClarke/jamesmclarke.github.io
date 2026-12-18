@@ -11,6 +11,8 @@ interface Props {
 		image?: ImageMetadata | string;
 	imageAlt?: string;
 	eyebrow?: string;
+	/** Passed by callers (PostList, blog index, tag pages, ProjectList); not used for styling yet. */
+	variant?: 'post' | 'project';
 	/** Level of the title heading: 3 under a section h2 (default), 2 directly under the page h1. */
 	headingLevel?: 2 | 3;
 }
@@ -50,7 +52,7 @@ const articleClass =
 		<div class="lg:col-span-2">
 			{eyebrow && <p class="text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-[color:var(--color-accent)]">{eyebrow}</p>}
 			<Heading class="text-sm 2xl:text-xl text-[color:var(--color-primary)] font-bold uppercase">
-				<a href={href} class="relative text-current no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-border">
+				<a href={href} class="relative text-current no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current">
 					<span class="absolute -inset-x-4 -inset-y-6 z-20 sm:-inset-x-6 sm:rounded-2xl"></span>
 					<span class="relative z-10">{title}</span>
 				</a>
