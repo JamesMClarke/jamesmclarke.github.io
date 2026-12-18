@@ -17,6 +17,9 @@ const enriched = await Promise.all(
 );
 ---
 
-<PageLayout title="Publications">
-  <PublicationList heading="Publications" publications={enriched} />
+<PageLayout
+  title="Publications"
+  description="Research publications by James M. Clarke on the security, privacy and accessibility of the web for blind and low-vision users."
+>
+  <PublicationList heading="Publications" headingLevel={1} publications={enriched} />
 </PageLayout>

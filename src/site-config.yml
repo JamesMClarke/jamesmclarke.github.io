@@ -1,10 +1,10 @@
 author:
   name: James M. Clarke
-  role: PhD Candidate in Computer Science
+  role: Junior Security Engineer
   bio: Security and privacy researcher specialising in assistive technologies and accessible systems.
-  location: Guildford, UK
-  organization: University of Surrey
-  organization_url: "https://www.surrey.ac.uk/"
+  location: London, UK
+  organization: ITV
+  organization_url: "https://www.itvplc.com/"
 
 social:
   - id: "x"
@@ -21,4 +21,4 @@ social:
     href: "https://orcid.org/0009-0002-5876-7207"
   - id: "email"
     label: "Email"
-    href: "mailto:james.m.clarke@surrey.ac.uk"
+    href: "mailto:me@jamesmclarke.co.uk"

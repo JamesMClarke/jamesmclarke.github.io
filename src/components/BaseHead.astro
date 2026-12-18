@@ -10,6 +10,8 @@ import { SEO } from 'astro-seo';
 const site = await getSite();
 
 interface Props {
+	/** Full page title, already suffixed by BaseLayout. Also used as og:title
+	 *  and twitter:title, so link previews match the browser tab. */
 	title: string;
 	description: string;
 	image?: ImageMetadata;
@@ -35,7 +37,7 @@ const imageURL = new URL((image as ImageMetadata).src, Astro.site ?? Astro.url);
 		},
 		optional: {
 			description,
-			siteName: site.author.name || 'Dasein',
+			siteName: site.author.name,
 		},
 	}}
 	twitter={{
@@ -49,7 +51,7 @@ const imageURL = new URL((image as ImageMetadata).src, Astro.site ?? Astro.url);
 		link: [
 			{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
 			{ rel: 'sitemap', href: '/sitemap-index.xml' },
-			{ rel: 'alternate', type: 'application/rss+xml', title: site.title, href: new URL('rss.xml', Astro.site).toString() },
+			{ rel: 'alternate', type: 'application/rss+xml', title: `${site.author.name} — Blog`, href: new URL('rss.xml', Astro.site).toString() },
 		],
 		meta: [
 			{ name: 'viewport', content: 'width=device-width,initial-scale=1' },

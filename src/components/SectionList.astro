@@ -9,8 +9,10 @@
  *  - items: Array<{
  *      title: string;
  *      description?: string;
- *      datetime?: string; // value for the `datetime` attribute on <time>
- *      dateLabel?: string; // what to render inside <time>, defaults to `datetime`
+ *      datetime?: string; // date text; a valid date string (YYYY, YYYY-MM or
+ *                         // YYYY-MM-DD) is rendered as <time datetime>, anything
+ *                         // else (e.g. "2022 – 2026") as a plain <span>
+ *      dateLabel?: string; // what to display, defaults to `datetime`
  *    }>
  *
  * Slots:
@@ -38,6 +40,13 @@ const items: Item[] = Astro.props.items ?? [];
 function isExternal(href: string) {
     return /^https?:\/\//i.test(href);
 }
+
+// <time datetime> must hold a valid date string; ranges such as
+// "2022 – 2026" or "2026 – present" are not, so those render as a <span>.
+// The span gets `font-mono` to match the global `time { font-family:
+// var(--font-mono) }` rule in global.css, so both look identical.
+const VALID_DATETIME = /^\d{4}(-\d{2}(-\d{2})?)?$/;
+const isValidDatetime = (value: string) => VALID_DATETIME.test(value.trim());
 ---
 
 <section>
@@ -95,9 +104,13 @@ function isExternal(href: string) {
 
                             {item.datetime && (
                                 <p class="text-xs 2xl:text-lg text-base-600 lg:ml-auto">
-                                    <time datetime={item.datetime}>
-                                        {item.dateLabel ?? item.datetime}
-                                    </time>
+                                    {isValidDatetime(item.datetime) ? (
+                                        <time datetime={item.datetime.trim()}>
+                                            {item.dateLabel ?? item.datetime}
+                                        </time>
+                                    ) : (
+                                        <span class="font-mono">{item.dateLabel ?? item.datetime}</span>
+                                    )}
                                 </p>
                             )}
                         </article>

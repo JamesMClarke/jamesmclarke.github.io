@@ -19,6 +19,10 @@ const blog = defineCollection({
 
 const projects = defineCollection({
 	// Load Markdown and MDX files in the `src/content/projects/` directory.
+	// The Projects pages are hidden for now (src/pages/projects/_index.astro)
+	// and there are no projects yet, so until the first project is added the
+	// build logs a harmless glob-loader warning that the base directory
+	// src/content/projects/ does not exist (i.e. the collection is empty).
 	loader: glob({ base: './src/content/projects', pattern: '**/*.{md,mdx}' }),
 	schema: ({ image }) =>
 		z.object({

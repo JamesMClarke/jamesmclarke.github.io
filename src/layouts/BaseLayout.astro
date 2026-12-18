@@ -3,26 +3,43 @@ import type { ImageMetadata } from 'astro';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
-import { getSite } from '../utils/consts';
+import FocusTrapScript from '../components/FocusTrapScript.astro';
+import { formatPageTitle, getSite, SITE_DESCRIPTION } from '../utils/consts';
 
 interface Props {
+	/**
+	 * The page's own title only, e.g. "About" or a post title. The
+	 * " · <site name>" suffix is added here, once; omit it on the homepage,
+	 * whose title is just the site name.
+	 */
 	title?: string;
 	description?: string;
 	image?: ImageMetadata;
 }
 
 const site = await getSite();
-const { title = site.author.name, description = site.description, image } = Astro.props;
+// Defaults apply only when a prop is undefined, so `description=""` would
+// still slip through; `||` also covers empty strings, and SITE_DESCRIPTION is
+// a constant, so the meta/og/twitter description can never be "undefined".
+const { title: titleProp, description: descriptionProp, image } = Astro.props;
+const title = formatPageTitle(titleProp, site.author.name);
+const description = descriptionProp?.trim() || SITE_DESCRIPTION;
 ---
 
 <!doctype html>
 <html lang="en">
     <head>
         <BaseHead title={title} description={description} image={image} />
+        {/* Defines window.trapTabFocus before the Header/SearchModal scripts run. */}
+        <FocusTrapScript />
     </head>
     <body>
+        {/* Skip link (WCAG 2.4.1): the first Tab stop, visually hidden until
+            focused, so keyboard users can bypass the header navigation. */}
+        <a href="#main-content" class="skip-link">Skip to content</a>
         <Header />
-        <main class="content-shell">
+        {/* tabindex="-1" lets the skip link move focus (not just scroll) here. */}
+        <main id="main-content" tabindex="-1" class="content-shell">
             <slot />
         </main>
         <Footer />

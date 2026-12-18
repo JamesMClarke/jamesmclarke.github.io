@@ -3,7 +3,7 @@ import PageLayout from '../layouts/PageLayout.astro';
 import { withBase } from '../utils/slugify';
 ---
 
-<PageLayout title="Page not found" description="The page you're looking for doesn't exist.">
+<PageLayout title="Page not found" description="Page not found on the website of James M. Clarke. Search the site or head back to the homepage, blog or publications.">
   <section class="content-shell py-12 md:py-16">
     <div class="relative card overflow-hidden min-h-[70vh] w-full max-w-3xl mx-auto grid place-content-center gap-8 px-6 sm:px-10 py-14 md:py-16">
       <div class="max-w-3xl mx-auto flex flex-col pt-10 items-center gap-6">
@@ -38,7 +38,10 @@ import { withBase } from '../utils/slugify';
     font-weight: 800;
     line-height: 1;
     letter-spacing: -0.04em;
-    color: color-mix(in oklab, var(--color-ink) 8%, transparent);
+    /* Decorative (aria-hidden); darkened by request for visibility.
+       ~4.3:1 light / ~3.3:1 dark against the card.
+       Sits in its own row and overlaps no text. */
+    color: color-mix(in oklab, var(--color-ink) 42%, var(--color-surface));
     user-select: none;
   }
 

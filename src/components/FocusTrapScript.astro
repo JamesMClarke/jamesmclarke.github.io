@@ -1,0 +1,46 @@
+---
+/**
+ * FocusTrapScript.astro
+ *
+ * Defines window.trapTabFocus, the Tab-key focus trap shared by the mobile
+ * navigation (Header.astro) and the search dialog (SearchModal.astro).
+ *
+ * Both of those use `is:inline` scripts, which Astro does not bundle, so they
+ * cannot `import` a shared module. Instead this one inline script is rendered
+ * once per page, in the <head> by BaseLayout, so the function exists before
+ * either body script runs, and the two keydown handlers call it by name.
+ */
+---
+
+<script is:inline>
+  /**
+   * Keep Tab / Shift+Tab focus inside `container` (an open modal dialog).
+   * Call from a keydown handler only while the dialog is open.
+   * Focusables are queried on every Tab because dialog content can change
+   * (Pagefind adds and removes result links and its Clear button as the user
+   * types), and only visible elements count.
+   * @param {KeyboardEvent} event
+   * @param {Element} container
+   */
+  window.trapTabFocus = (event, container) => {
+    if (event.key !== 'Tab' || !container) return;
+    const focusables = Array.from(
+      container.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])')
+    ).filter((el) => el instanceof HTMLElement && el.isConnected && el.getClientRects().length > 0);
+    if (focusables.length === 0) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    const active = document.activeElement;
+    // Wrap at either end, and pull focus back in if it is somehow outside.
+    if (!container.contains(active)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    } else if (event.shiftKey && active === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && active === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
+</script>

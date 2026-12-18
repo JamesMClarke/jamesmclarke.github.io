@@ -1,6 +1,13 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
+/* The theme is chosen by data-theme on <html> (ThemeToggle.astro), not by the
+   OS setting, so Tailwind's `dark:` variant must follow it. Without this,
+   `dark:prose-invert` in Prose.astro followed prefers-color-scheme: dark-theme
+   posts kept dark prose text on the dark background (1.1:1), and light-theme
+   visitors whose OS is dark got light prose text on white. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @theme {
 	--color-ink: #000000;
 	--color-muted: color-mix(in oklab, var(--color-ink) 72%, transparent);
@@ -65,6 +72,49 @@
 
 	time {
   		font-family: var(--font-mono);
+	}
+
+	/* Skip link: hidden like .sr-only until it receives keyboard focus, then
+	   shown in the top-left corner above the header. */
+	.skip-link {
+		position: absolute;
+		left: 0.5rem;
+		top: 0.5rem;
+		z-index: 1100;
+		padding: 0.5rem 0.75rem;
+		background: var(--color-ink);
+		color: var(--color-paper);
+		font-size: 0.75rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		transform: translateY(-200%);
+	}
+
+	.skip-link:focus {
+		transform: none;
+		outline: 2px solid var(--color-ink);
+		outline-offset: 2px;
+	}
+
+	/* The skip-link target is not interactive; don't outline the whole page
+	   when focus lands on it. */
+	#main-content:focus {
+		outline: none;
+	}
+
+	/* Respect reduced-motion preferences: hover lifts, fades and smooth
+	   scrolling become instant. Only applies when the user asks for it. */
+	@media (prefers-reduced-motion: reduce) {
+		*,
+		*::before,
+		*::after {
+			animation-duration: 0.01ms !important;
+			animation-delay: 0s !important;
+			animation-iteration-count: 1 !important;
+			transition-duration: 0.01ms !important;
+			transition-delay: 0s !important;
+			scroll-behavior: auto !important;
+		}
 	}
 
 	.sr-only {
@@ -251,12 +301,18 @@
 	.section-heading {
 		display: grid;
 		gap: 0.4rem;
+		/* As in .post-page: stop a long title word sizing the implicit auto
+		   track (and the eyebrow/date with it) past a narrow viewport. */
+		grid-template-columns: minmax(0, 1fr);
 	}
 
 	.section-heading h1 {
 		margin: 0;
 		font-size: clamp(2.2rem, 3.6vw, 2.8rem);
 		line-height: 1.1;
+		/* Only takes effect when a single word is wider than the column (e.g.
+		   200% text at 375px); normal-size titles wrap exactly as before. */
+		overflow-wrap: break-word;
 	}
 
 	.post-page {
