@@ -1,9 +1,16 @@
+- id: "employment"
+  heading: "Experience"
+  items:
+    - title: "Junior Security Engineer — ITV"
+      description: "Vulnerability management and infrastructure as code (Terraform)."
+      datetime: "2026 – present"
+
 - id: "education"
   heading: "Education"
   items:
     - title: "PhD Computer Science"
-      description: "University of Surrey and Durham University. Researching the security and privacy of assistive technologies for people with visual impairments. Planned submission June 2026."
-      datetime: "2022 – present"
+      description: "University of Surrey and Durham University. Researched the security and privacy of assistive technologies for people with visual impairments. Awarded 2026."
+      datetime: "2022 – 2026"
     - title: "PGCert Learning and Teaching in Higher Education"
       description: "University of Surrey. Merit. Themes: Professional Development, Different Voices, and Reflective Practice."
       datetime: "2025"
@@ -22,7 +29,7 @@
       datetime: "2024 – present"
     - title: "Demonstrator — University of Surrey"
       description: "Supported delivery of Secure Systems and Applications, Advanced Challenges in Web Technologies, Information Security Management, Privacy Enhancing Technologies, and Ethical Hacking and Pentesting for cohorts of up to 200 students. Contributed to lab material design and coursework marking."
-      datetime: "2023 – present"
+      datetime: "2023 – 2025"
     - title: "Technical Officer — Newcastle University Cyber Society"
       description: "Designed and delivered technical sessions on ethical hacking and security fundamentals, including sessions on breaking the Enigma cipher and the OWASP Top Ten."
       datetime: "2021 – 2022"
