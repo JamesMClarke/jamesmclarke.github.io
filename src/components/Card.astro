@@ -11,9 +11,12 @@ interface Props {
 		image?: ImageMetadata | string;
 	imageAlt?: string;
 	eyebrow?: string;
+	/** Level of the title heading: 3 under a section h2 (default), 2 directly under the page h1. */
+	headingLevel?: 2 | 3;
 }
 
-const { title, href, description, date, image, imageAlt = '', eyebrow } = Astro.props as Props;
+const { title, href, description, date, image, imageAlt = '', eyebrow, headingLevel = 3 } = Astro.props as Props;
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
 
 const baseDate = typeof date === 'string' ? new Date(date) : date;
 const articleClass =
@@ -46,12 +49,12 @@ const articleClass =
 
 		<div class="lg:col-span-2">
 			{eyebrow && <p class="text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-[color:var(--color-accent)]">{eyebrow}</p>}
-			<h3 class="text-sm 2xl:text-xl text-[color:var(--color-primary)] font-bold uppercase">
+			<Heading class="text-sm 2xl:text-xl text-[color:var(--color-primary)] font-bold uppercase">
 				<a href={href} class="relative text-current no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-border">
 					<span class="absolute -inset-x-4 -inset-y-6 z-20 sm:-inset-x-6 sm:rounded-2xl"></span>
 					<span class="relative z-10">{title}</span>
 				</a>
-			</h3>
+			</Heading>
 
 			{description && <p class="text-xs 2xl:text-lg mt-1 text-[color-mix(in_srgb,var(--color-primary)_70%,var(--color-text-light)_30%)]">{description}</p>}
 		</div>
@@ -94,9 +97,9 @@ const articleClass =
 
 		<div class="lg:col-span-2">
 			{eyebrow && <p class="text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-[color:var(--color-accent)]">{eyebrow}</p>}
-			<h3 class="text-sm 2xl:text-xl text-[color:var(--color-primary)] font-bold uppercase">
+			<Heading class="text-sm 2xl:text-xl text-[color:var(--color-primary)] font-bold uppercase">
 				<span class="relative z-10">{title}</span>
-			</h3>
+			</Heading>
 
 			{description && <p class="text-xs 2xl:text-lg mt-1 text-[color-mix(in_srgb,var(--color-primary)_70%,var(--color-text-light)_30%)]">{description}</p>}
 		</div>

@@ -57,6 +57,7 @@ posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 						image={post.data.heroImage}
 						imageAlt={post.data.title}
 						variant="post"
+						headingLevel={2}
 					>
 						{post.data.tags.length > 0 && (
 							<div class="flex flex-wrap gap-2 pt-1 text-sm text-muted">

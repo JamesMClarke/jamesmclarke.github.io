@@ -23,11 +23,11 @@ const { title, description, actions = [], role, location, organization, organiza
 <section class="hero-viewport flex flex-col justify-between">
   <div class="grid gap-3 md:gap-4 max-w-3xl pb-6 md:pb-10">
     <div class="flex flex-col lg:flex-row lg:justify-between items-start gap-8">
-      {/* The name is the page's single h1. Preflight zeroes h1 margin and sets
-          font-size/font-weight to inherit; the utilities below override those,
-          so it renders identically to the previous div. */}
+      {/* The name is the page's single h1; the utilities override Preflight's
+          h1 font-size/weight/margin reset. Its font-size is set in the scoped
+          style below (.hero-name) so it can fall back from svh to vh. */}
       <h1
-        class="hero-letters text-[length:min(20vw,10rem,25svh)] md:text-[length:min(10rem,25svh)] leading-[0.85] font-extrabold text-base-900 uppercase pointer-events-none"
+        class="hero-letters hero-name leading-[0.85] font-extrabold text-base-900 uppercase pointer-events-none"
       >
         {title}
       </h1>
@@ -79,6 +79,35 @@ const { title, description, actions = [], role, location, organization, organiza
   @supports (height: 100svh) {
     .hero-viewport {
       min-height: calc(100svh - var(--site-header-h));
+    }
+  }
+
+  /* Hero name size: at most a fifth of the viewport width (mobile only),
+     10rem, and a quarter of the viewport height. The vh rule is the base:
+     browsers without svh drop any declaration containing it at parse time,
+     which would leave the h1 at Preflight's inherited body size. The svh
+     rule replaces it where supported, matching .hero-viewport above. The
+     48rem breakpoint is Tailwind's md, where the 20vw cap is dropped; it
+     uses min-width rather than range syntax so old browsers also match it. */
+  .hero-name {
+    font-size: min(20vw, 10rem, 25vh);
+  }
+
+  @media (min-width: 48rem) {
+    .hero-name {
+      font-size: min(10rem, 25vh);
+    }
+  }
+
+  @supports (height: 100svh) {
+    .hero-name {
+      font-size: min(20vw, 10rem, 25svh);
+    }
+
+    @media (min-width: 48rem) {
+      .hero-name {
+        font-size: min(10rem, 25svh);
+      }
     }
   }
 </style>
