@@ -1,6 +1,13 @@
 ---
+// HIDDEN: the leading underscore in this file's name (and in _[slug].astro)
+// tells Astro not to build it, so /projects/ is not generated, linked, added
+// to the sitemap, or indexed by Pagefind, while the source is kept. To bring
+// the Projects page back: rename both files without the underscore, add
+// entries to src/content/projects/, and re-add a nav link in Header.astro.
+// (The intro copy below is still template filler; rewrite it then too.)
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
+import FormattedDate from '../../components/FormattedDate.astro';
 import PageLayout from '../../layouts/PageLayout.astro';
 
 import { getSite } from '../../utils/consts';
@@ -33,24 +40,10 @@ const site = await getSite();
 						<div class="flex flex-1 flex-col">
 							<p class="text-xs font-semibold uppercase tracking-[0.35em] text-muted">Project</p>
 							<h2 class="mt-2 text-2xl font-semibold text-ink group-hover:text-ink">{project.data.title}</h2>
-							<time class="mt-1 text-xs uppercase tracking-[0.4em] text-muted md:hidden" datetime={project.data.pubDate.toISOString()}>
-								{project.data.pubDate.toLocaleDateString('en-GB', {
-									day: 'numeric',
-									month: 'short',
-									year: 'numeric',
-									timeZone: 'UTC',
-								})}
-							</time>
+							<FormattedDate class="mt-1 text-xs uppercase tracking-[0.4em] text-muted md:hidden" date={project.data.pubDate} />
 							<p class="mt-3 text-lg text-muted">{project.data.description}</p>
 							<div class="mt-3 hidden items-center gap-2 text-sm text-muted md:flex">
-								<time datetime={project.data.pubDate.toISOString()}>
-									{project.data.pubDate.toLocaleDateString('en-GB', {
-										day: 'numeric',
-										month: 'short',
-										year: 'numeric',
-										timeZone: 'UTC',
-									})}
-								</time>
+								<FormattedDate date={project.data.pubDate} />
 							</div>
 						</div>
 						{project.data.heroImage && (
@@ -58,7 +51,6 @@ const site = await getSite();
 								<Image src={project.data.heroImage} alt={project.data.title} width={220} height={140} class="h-full w-full object-cover" />
 							</figure>
 						)}
-						<time class="sr-only" />
 					</a>
 				))}
 			</div>

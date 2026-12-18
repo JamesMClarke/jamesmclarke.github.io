@@ -1,12 +1,14 @@
 ---
 interface Props {
 	date: Date;
+	/** Optional classes for the <time> element. */
+	class?: string;
 }
 
-const { date } = Astro.props;
+const { date, class: className } = Astro.props;
 ---
 
-<time datetime={date.toISOString()}>
+<time class={className} datetime={date.toISOString()}>
 	{
 		date.toLocaleDateString('en-GB', {
 			year: 'numeric',
