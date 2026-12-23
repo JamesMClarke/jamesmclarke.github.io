@@ -1,0 +1,28 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories:
+      - '/'
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    assignees:
+      - JamesMClarke
+    groups:
+      github-actions:
+        patterns: ['*']
+  - package-ecosystem: npm
+    directories:
+      - '/'
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    assignees:
+      - JamesMClarke
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+    groups:
+      npm-minor-patch:
+        patterns: ['*']
+        update-types: ['minor', 'patch']
