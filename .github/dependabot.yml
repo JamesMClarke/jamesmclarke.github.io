@@ -9,6 +9,9 @@ updates:
     assignees:
       - JamesMClarke
     groups:
+      github-actions-security:
+        applies-to: security-updates
+        patterns: ['*']
       github-actions:
         patterns: ['*']
   - package-ecosystem: npm
@@ -23,6 +26,9 @@ updates:
       - dependency-name: '*'
         update-types: ['version-update:semver-major']
     groups:
+      npm-security:
+        applies-to: security-updates
+        patterns: ['*']
       npm-minor-patch:
         patterns: ['*']
         update-types: ['minor', 'patch']
